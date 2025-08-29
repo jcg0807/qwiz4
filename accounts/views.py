@@ -7,6 +7,7 @@ from django.db import IntegrityError
 from .models import Profile, CustomUser
 from jobs.models import Job, JobApplicant
 
+
 # Create your views here.
 
 def signup_view(request):
@@ -79,6 +80,9 @@ def signin_view(request):
         email = request.POST.get('email')
         password = request.POST.get('password')
         user = authenticate(request, email=email, password=password)
+        if request.user.is_authenticated:
+            return redirect('jobs:job_list_view')
+
         if user is not None:
             login(request, user)
             if not Profile.objects.filter(user=user).exists():
@@ -88,8 +92,15 @@ def signin_view(request):
             messages.error(request, 'Invalid email or password')
     return render(request, 'auth/signin.html')
 
+
+
 def profile_create_view(request):
-    pass
+    if not request.user.is_authenticated:
+        return redirect('auth:signin')
+    return render(request, 'auth/profile_view.html')
+    if request.user.is_authenticated:
+        return redirect('auth:profile_create')
+    return render(request, 'auth/profile_create.html.html')
 def profile_view(request):
     if not request.user.is_authenticated:
         messages.error(request, 'Please sign in first.')
